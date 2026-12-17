@@ -1,0 +1,10 @@
+node_modules/
+out/
+dist/
+release/
+backend/target/
+backend/src/main/resources/pointpillar.onnx
+.idea/
+.vscode/
+.DS_Store
+*.log

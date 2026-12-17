@@ -1,0 +1,15 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+
+detector:
+  # 放入 PointPillars ONNX 权重后自动切换为 ONNX Runtime 推理；文件不存在时自动使用内置纯 Java 聚类检测兜底
+  onnx-path: classpath:/pointpillars.onnx
+  score-threshold: 0.45
+
+agent:
+  # 默认占位符配置：运行时优先使用前端用户选择并传入的智能体参数，未传时才回退到此处环境变量
+  base-url: ${AGENT_BASE_URL:}
+  api-key: ${AGENT_API_KEY:}
+  model-name: ${AGENT_MODEL_NAME:}
+  temperature: ${AGENT_TEMPERATURE:0.2}

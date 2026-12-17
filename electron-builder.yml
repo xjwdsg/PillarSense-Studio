@@ -1,0 +1,33 @@
+appId: com.pillarsense.studio
+productName: PillarSense Studio
+copyright: Copyright © 2026 xjwdsg
+directories:
+  output: release
+files:
+  - out/**/*
+  - package.json
+  - "!backend/**"
+  - "!src/**"
+  - "!electron/**"
+asar: true
+asarUnpack:
+  - out/renderer/demo/**
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  artifactName: "${productName}-${version}-win-${arch}-${ext}.${ext}"
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: PillarSense Studio
+  artifactName: "${productName}-Setup-${version}-x64.exe"
+portable:
+  artifactName: "${productName}-Portable-${version}-x64.exe"
