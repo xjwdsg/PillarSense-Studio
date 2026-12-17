@@ -98,19 +98,21 @@ mvn -f backend/pom.xml spring-boot:run
 
 ---
 
-## 打包 Windows `.exe` 安装包
+## 打包 Windows `.exe` 安装包（内置精简 JRE + Java 后端，双击即用）
+
+安装包已通过 JDK 21 `jlink` 内置精简 JRE 与 Spring Boot ONNX 后端 JAR，**目标 Windows 电脑无需安装 Java 或配置任何环境**，双击启动即自动在后台拉起本地推理服务，关闭窗口自动清理进程。
 
 ### 本地手动打包
 ```bash
 npm run build:win
 ```
 打包产物位于 `release/` 目录：
-- `PillarSense Studio-Setup-1.0.0-x64.exe`（NSIS 安装程序）
-- `PillarSense Studio-Portable-1.0.0-x64.exe`（免安装便携版）
+- `PillarSense Studio-Setup-1.0.1-x64.exe`（NSIS 安装程序）
+- `PillarSense Studio-Portable-1.0.1-x64.exe`（免安装便携版）
 
 ### GitHub Actions 自动打包发布
 本项目已配置 [.github/workflows/build-release.yml](.github/workflows/build-release.yml)：
-1. **自动发布 Release**：推送以 `v` 开头的标签（例如 `git tag v1.0.0 && git push origin v1.0.0`），GitHub Actions 将在 `windows-latest` 自动构建 `.exe` 安装包、便携版和后端 `.jar`，并自动创建 GitHub Release 附带下载链接；
+1. **自动发布 Release**：推送以 `v` 开头的标签（例如 `git tag v1.0.1 && git push origin v1.0.1`），GitHub Actions 将在 `windows-latest` 自动构建后端 JAR、生成精简 JRE 并打包成开箱即用的 `.exe` 安装包与便携版，自动创建 GitHub Release 附带下载链接；
 2. **手动触发构建**：也可在 GitHub 仓库的 **Actions → Build & Release Windows Installer → Run workflow** 手动触发，并在 Artifacts 中下载安装包。
 
 ---

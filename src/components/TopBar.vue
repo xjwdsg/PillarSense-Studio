@@ -193,16 +193,28 @@ function onPointSizeInput(event: Event): void {
         :class="
           sceneStore.backendStatus.connected
             ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
-            : 'bg-amber-500/10 border-amber-500/35 text-amber-300'
+            : sceneStore.backendStatus.mode === 'java'
+              ? 'bg-sky-500/10 border-sky-500/40 text-sky-300'
+              : 'bg-amber-500/10 border-amber-500/35 text-amber-300'
         "
         :title="sceneStore.backendStatus.message"
       >
         <span
           class="w-2 h-2 rounded-full"
-          :class="sceneStore.backendStatus.connected ? 'bg-emerald-400' : 'bg-amber-400'"
+          :class="
+            sceneStore.backendStatus.connected
+              ? 'bg-emerald-400'
+              : sceneStore.backendStatus.mode === 'java'
+                ? 'bg-sky-400 animate-pulse'
+                : 'bg-amber-400'
+          "
         />
         <span>{{
-          sceneStore.backendStatus.connected ? 'Java 后端已连接' : 'Mock 模式'
+          sceneStore.backendStatus.connected
+            ? 'Java 后端已连接'
+            : sceneStore.backendStatus.mode === 'java'
+              ? '启动后端中...'
+              : 'Mock 模式'
         }}</span>
       </div>
 

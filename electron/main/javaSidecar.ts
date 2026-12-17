@@ -45,16 +45,23 @@ export class JavaSidecarManager {
   private child: ChildProcess | null = null
   private port: number | null = null
   private status: BackendStatus
+  private onStatusChange?: (status: BackendStatus) => void
 
-  constructor(config?: Partial<JavaSidecarConfig>) {
+  constructor(config?: Partial<JavaSidecarConfig>, onStatusChange?: (status: BackendStatus) => void) {
     this.config = { ...DEFAULT_CONFIG, ...config }
+    this.onStatusChange = onStatusChange
     this.status = {
       mode: this.config.enabled ? 'java' : 'mock',
       connected: false,
       port: null,
       baseUrl: null,
-      message: this.config.enabled ? '等待启动 Java 后端...' : 'Mock 模式（本地模拟 Agent）'
+      message: this.config.enabled ? '正在启动内置 Java 后端...' : 'Mock 模式（本地模拟 Agent）'
     }
+  }
+
+  private setStatus(next: BackendStatus): void {
+    this.status = next
+    this.onStatusChange?.({ ...this.status })
   }
 
   public getStatus(): BackendStatus {
@@ -85,28 +92,35 @@ export class JavaSidecarManager {
   /** 启动 Java Sidecar 并等待健康检查通过 */
   public async start(): Promise<BackendStatus> {
     if (!this.config.enabled) {
-      this.status = {
+      this.setStatus({
         mode: 'mock',
         connected: false,
         port: null,
         baseUrl: null,
         message: 'Mock 模式（未启用 Java Sidecar）'
-      }
+      })
       return this.getStatus()
     }
 
     if (!existsSync(this.config.jarPath)) {
-      this.status = {
+      this.setStatus({
         mode: 'mock',
         connected: false,
         port: null,
         baseUrl: null,
         message: `未找到后端 JAR (${this.config.jarPath})，已回退 Mock 模式`
-      }
+      })
       return this.getStatus()
     }
 
     this.stop()
+    this.setStatus({
+      mode: 'java',
+      connected: false,
+      port: null,
+      baseUrl: null,
+      message: '正在启动内置 Java 后端...'
+    })
 
     try {
       const freePort = await this.findFreePort()
@@ -134,43 +148,43 @@ export class JavaSidecarManager {
         console.log(`[JavaSidecar] exited (code=${code}, signal=${signal})`)
         this.child = null
         if (this.status.mode === 'java') {
-          this.status = {
+          this.setStatus({
             ...this.status,
             connected: false,
             message: `Java 后端已退出 (code=${code ?? 'null'})`
-          }
+          })
         }
       })
 
       const healthy = await this.waitForHealth(freePort, this.config.healthTimeoutMs)
       if (healthy) {
-        this.status = {
+        this.setStatus({
           mode: 'java',
           connected: true,
           port: freePort,
           baseUrl: `http://127.0.0.1:${freePort}`,
           message: `Java 后端已连接 (127.0.0.1:${freePort})`
-        }
+        })
       } else {
         this.stop()
-        this.status = {
+        this.setStatus({
           mode: 'mock',
           connected: false,
           port: null,
           baseUrl: null,
           message: 'Java 后端健康检查超时，已回退 Mock 模式'
-        }
+        })
       }
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error)
       this.stop()
-      this.status = {
+      this.setStatus({
         mode: 'mock',
         connected: false,
         port: null,
         baseUrl: null,
         message: `启动失败: ${msg}`
-      }
+      })
     }
 
     return this.getStatus()

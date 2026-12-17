@@ -855,6 +855,9 @@ export const useSceneStore = defineStore('scene', () => {
     if (!window.electronAPI) return
     try {
       backendStatus.value = await window.electronAPI.getBackendStatus()
+      window.electronAPI.onBackendStatusChanged?.((nextStatus) => {
+        backendStatus.value = nextStatus
+      })
     } catch {
       // keep default mock status
     }

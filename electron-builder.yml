@@ -7,11 +7,18 @@ files:
   - out/**/*
   - package.json
   - "!backend/**"
+  - "!build-resources/**"
+  - "!scripts/**"
   - "!src/**"
   - "!electron/**"
 asar: true
 asarUnpack:
   - out/renderer/demo/**
+extraResources:
+  - from: build-resources/backend
+    to: backend
+    filter:
+      - "**/*"
 win:
   target:
     - target: nsis
@@ -20,7 +27,6 @@ win:
     - target: portable
       arch:
         - x64
-  artifactName: "${productName}-${version}-win-${arch}-${ext}.${ext}"
 nsis:
   oneClick: false
   perMachine: false

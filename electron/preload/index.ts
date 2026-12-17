@@ -58,6 +58,15 @@ export interface ElectronAPI {
     baseUrl: string | null
     message: string
   }>
+  onBackendStatusChanged: (
+    callback: (status: {
+      mode: 'mock' | 'java'
+      connected: boolean
+      port: number | null
+      baseUrl: string | null
+      message: string
+    }) => void
+  ) => () => void
 }
 
 const electronAPI: ElectronAPI = {
@@ -68,7 +77,21 @@ const electronAPI: ElectronAPI = {
   saveAnnotationsFile: (payload) => ipcRenderer.invoke('dialog:save-annotations', payload),
   openAnnotationsFile: () => ipcRenderer.invoke('dialog:open-annotations'),
   getBackendStatus: () => ipcRenderer.invoke('backend:get-status'),
-  restartBackend: () => ipcRenderer.invoke('backend:restart')
+  restartBackend: () => ipcRenderer.invoke('backend:restart'),
+  onBackendStatusChanged: (callback) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      status: {
+        mode: 'mock' | 'java'
+        connected: boolean
+        port: number | null
+        baseUrl: string | null
+        message: string
+      }
+    ) => callback(status)
+    ipcRenderer.on('backend:status-changed', listener)
+    return () => ipcRenderer.removeListener('backend:status-changed', listener)
+  }
 }
 
 contextBridge.exposeInMainWorld('electronAPI', electronAPI)

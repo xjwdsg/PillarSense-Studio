@@ -51,6 +51,7 @@ export interface ElectronAPI {
   openAnnotationsFile: () => Promise<OpenAnnotationResult>
   getBackendStatus: () => Promise<BackendStatus>
   restartBackend: () => Promise<BackendStatus>
+  onBackendStatusChanged: (callback: (status: BackendStatus) => void) => () => void
 }
 
 declare global {
